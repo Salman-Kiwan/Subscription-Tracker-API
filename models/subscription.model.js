@@ -1,0 +1,82 @@
+import mongoose from "mongoose";
+
+const subscriptionSchema = new mongoose.Schema({
+ name: {
+    type: String, 
+    required: [true, "Subsription name is required"],
+    trim: true,
+    minLength: 2,
+    maxLenghth: 50
+ },
+    price: {
+        type: Number, 
+        required: [true, "Subscription price is required"],
+        min:[0, "Price must be greater than or equal to 0"],
+ },
+
+    currency:{
+        type: String,
+        enum: ["USD", "EUR", "LBP"],
+        default: "USD",
+    },
+
+    frequency: {
+        type: String,
+        enum: ["Daily", "Weekly", "Monthly", "Yearly"],
+    },
+
+    category: {
+        type: String,
+        enum: ["Entertainment", "Education","News","Finance","Productivity","Technology", "Health","Sports", "Other"],
+        required: [true, "Subscription category is required"],
+    },
+    paymentMethod: {
+        type: String,
+        enum: ["Credit Card", "Debit Card", "PayPal", "Bank Transfer", "Other"],
+        required: true,
+    },
+    status: {
+        type: String,
+        enum: ["Active", "Expired", "Cancelled"],
+        default: "Active",
+    },
+    
+    startDate: {
+        type: Date,
+        required: [true, "Subscription start date is required"],
+        validate: {
+            validator: (value)=> value <= new Date(),
+            message: 'Start date must be in the past',
+        },
+        defauly: Date.now,
+    },
+    renewalDate: {
+        type: Date,
+        required: [true, "Subscription start date is required"],
+        validate: {
+            validator: function(value){ 
+                return value > this.startDate
+            },
+            message: 'Start date must be after the start date',
+        },
+        defauly: Date.now,
+    },
+    
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true,
+    }
+    
+    
+ 
+},{
+    timestamps: true,
+})
+
+
+
+const subscription = mongoose.model('Subscription', subscriptionSchema)
+
+export default subscription;
