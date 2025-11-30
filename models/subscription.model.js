@@ -22,7 +22,7 @@ const subscriptionSchema = new mongoose.Schema({
 
     frequency: {
         type: String,
-        enum: ["Daily", "Weekly", "Monthly", "Yearly"],
+        enum: ["daily", "weekly", "monthly", "yearly"],
     },
 
     category: {
@@ -52,7 +52,6 @@ const subscriptionSchema = new mongoose.Schema({
     },
     renewalDate: {
         type: Date,
-        required: [true, "Subscription start date is required"],
         validate: {
             validator: function(value){ 
                 return value > this.startDate
@@ -75,7 +74,18 @@ const subscriptionSchema = new mongoose.Schema({
     timestamps: true,
 })
 
-
+subscriptionSchema.pre('save',function(next){
+    if(!this.renewalDate){
+        const renewalPeroids ={
+            daily:1,
+            weekly:7,
+            monthly:30,
+            yearly: 365,
+        };
+        this.renewalDate = new Date(this.startDate);
+        this.renewalDate.setDate(this.renewalDate.getDate() + renewalPeroids[this.frequency]);
+    }
+})
 
 const subscription = mongoose.model('Subscription', subscriptionSchema)
 
